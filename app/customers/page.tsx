@@ -21,6 +21,7 @@ import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Customer } from '@/types';
 import { formatCurrency, formatShortDate } from '@/lib/utils';
@@ -45,6 +46,16 @@ export default function CustomersPage() {
       return true;
     });
   }, [customers, statusFilter, searchQuery]);
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedUsers,
+  } = usePagination(filteredUsers, 10);
 
   const totalSpentAll = customers.reduce((sum, c) => sum + c.totalSpent, 0);
   const totalOrdersAll = customers.reduce((sum, c) => sum + c.totalOrders, 0);
@@ -181,7 +192,7 @@ export default function CustomersPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredUsers.map((user) => (
+                  paginatedUsers.map((user) => (
                     <tr key={user.id} className="hover:bg-amber-50/20 transition-colors">
                       {/* User */}
                       <td className="py-3.5 px-4">
@@ -285,6 +296,15 @@ export default function CustomersPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="users"
+          />
         </div>
       </div>
 

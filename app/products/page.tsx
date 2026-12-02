@@ -22,6 +22,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Product } from '@/types';
 import { formatCurrency } from '@/lib/utils';
@@ -85,6 +86,16 @@ export default function ProductsPage() {
     }
     return true;
   });
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedProducts,
+  } = usePagination(filteredProducts, 12);
 
   const openAddModal = () => {
     setFormData({
@@ -273,8 +284,9 @@ export default function ProductsPage() {
               <p className="text-xs text-slate-400 mt-1">Try selecting a different category or clearing your search</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredProducts.map((product) => (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {paginatedProducts.map((product) => (
               <Card
                 key={product.id}
                 className="overflow-hidden hover:shadow-md transition-all flex flex-col justify-between"
@@ -375,7 +387,21 @@ export default function ProductsPage() {
                 </div>
               </Card>
             ))}
-          </div>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  totalItems={totalItems}
+                  pageSize={pageSize}
+                  onPageChange={setCurrentPage}
+                  onPageSizeChange={setPageSize}
+                  pageSizeOptions={[12, 24, 48]}
+                  itemLabel="products"
+                  className="border-t-0"
+                />
+              </div>
+            </div>
           )
         ) : (
           /* TABLE VIEW */
@@ -403,7 +429,7 @@ export default function ProductsPage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredProducts.map((product) => (
+                    paginatedProducts.map((product) => (
                     <tr key={product.id} className="hover:bg-amber-50/20 transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
@@ -501,6 +527,16 @@ export default function ProductsPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              pageSizeOptions={[12, 24, 48]}
+              itemLabel="products"
+            />
           </div>
         )}
       </div>

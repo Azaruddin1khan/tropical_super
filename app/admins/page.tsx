@@ -29,6 +29,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { Badge } from '@/components/ui/badge';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { AdminAccount, AdminPermissions, CustomRole } from '@/types';
@@ -97,6 +98,16 @@ export default function AdminsPage() {
       const roleTitle = String(admin.roleTitle || '').toLowerCase();
       return name.includes(q) || email.includes(q) || roleTitle.includes(q);
     });
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedAdmins,
+  } = usePagination(filteredAdmins, 10);
 
   const handleOpenAddModal = () => {
     setFormData({
@@ -247,7 +258,7 @@ export default function AdminsPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredAdmins.map((admin, idx) => (
+                  paginatedAdmins.map((admin, idx) => (
                     <tr key={admin.id || (admin as any)._id || `admin-${idx}`} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
@@ -335,6 +346,15 @@ export default function AdminsPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="admins"
+          />
         </div>
       </div>
 

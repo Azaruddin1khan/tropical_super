@@ -25,6 +25,7 @@ import {
 import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { InvoiceModal } from '@/components/invoice/invoice-modal';
 import { OrderStatusBadge, PaymentStatusBadge, DriverStatusBadge } from '@/components/ui/badge';
 import { useSuperAdmin } from '@/context/super-admin-context';
@@ -101,6 +102,16 @@ export default function OrdersPage() {
         return 0;
       });
   }, [orders, activeTab, paymentFilter, searchQuery, sortBy]);
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedOrders,
+  } = usePagination(filteredOrders, 10);
 
   const handleAssignDriver = () => {
     if (!assigningDriverOrderId || !selectedDriverId) return;
@@ -251,7 +262,7 @@ export default function OrdersPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredOrders.map((order, idx) => (
+                  paginatedOrders.map((order, idx) => (
                     <tr
                       key={order.id || (order as any)._id || `order-${idx}`}
                       className="hover:bg-amber-50/20 transition-colors group cursor-pointer"
@@ -365,6 +376,15 @@ export default function OrdersPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="orders"
+          />
         </div>
       </div>
 

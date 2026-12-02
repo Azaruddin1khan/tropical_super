@@ -27,6 +27,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { DriverStatusBadge } from '@/components/ui/badge';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { DeliveryStaff, DriverStatus } from '@/types';
@@ -83,6 +84,16 @@ export default function DeliveryStaffPage() {
       return true;
     });
   }, [drivers, statusFilter, searchQuery]);
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedDrivers,
+  } = usePagination(filteredDrivers, 10);
 
   const openAddModal = () => {
     setFormData({
@@ -326,7 +337,7 @@ export default function DeliveryStaffPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredDrivers.map((driver) => (
+                  paginatedDrivers.map((driver) => (
                     <tr key={driver.id} className="hover:bg-amber-50/20 transition-colors">
                       {/* Courier */}
                       <td className="py-3.5 px-4">
@@ -431,6 +442,15 @@ export default function DeliveryStaffPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="couriers"
+          />
         </div>
         </>
       )}

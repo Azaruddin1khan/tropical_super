@@ -20,6 +20,7 @@ import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { InvoiceModal } from '@/components/invoice/invoice-modal';
 import { PaymentStatusBadge } from '@/components/ui/badge';
 import { useSuperAdmin } from '@/context/super-admin-context';
@@ -127,6 +128,16 @@ export default function PaymentsPage() {
       return true;
     });
   }, [transactions, activeTab, methodFilter, searchQuery]);
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedTransactions,
+  } = usePagination(filteredTransactions, 10);
 
   return (
     <SuperAdminLayout>
@@ -323,7 +334,7 @@ export default function PaymentsPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredTransactions.map((txn) => (
+                  paginatedTransactions.map((txn) => (
                     <tr key={txn.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* TXN ID / Ref */}
                       <td className="py-3.5 px-4">
@@ -407,6 +418,15 @@ export default function PaymentsPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="transactions"
+          />
         </div>
       </div>
 

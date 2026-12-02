@@ -20,6 +20,7 @@ import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { formatDate } from '@/lib/utils';
 import { ActivityActionType } from '@/types';
@@ -40,6 +41,16 @@ export default function ReportsPage() {
       (log.targetEntity && log.targetEntity.toLowerCase().includes(q))
     );
   });
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedLogs,
+  } = usePagination(filteredLogs, 15);
 
   return (
     <SuperAdminLayout>
@@ -140,7 +151,7 @@ export default function ReportsPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredLogs.map((log) => (
+                  paginatedLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="font-bold text-slate-900">{formatDate(log.timestamp)}</div>
@@ -179,6 +190,16 @@ export default function ReportsPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[15, 30, 50]}
+            itemLabel="logs"
+          />
         </div>
       </div>
     </SuperAdminLayout>

@@ -19,6 +19,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Category } from '@/types';
 import { isDuplicateCategoryName } from '@/lib/utils';
@@ -49,6 +50,16 @@ export default function CategoriesPage() {
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    paginatedItems: paginatedCategories,
+  } = usePagination(categories, 9);
 
   const openAddModal = () => {
     setFormData({
@@ -162,8 +173,9 @@ export default function CategoriesPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map((category) => {
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {paginatedCategories.map((category) => {
             const actualCount = products.filter((p) => p.categoryId === category.id).length;
 
             return (
@@ -259,7 +271,21 @@ export default function CategoriesPage() {
               </Card>
             );
           })}
-        </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                pageSizeOptions={[9, 18, 36]}
+                itemLabel="categories"
+                className="border-t-0"
+              />
+            </div>
+          </div>
         )}
       </div>
 

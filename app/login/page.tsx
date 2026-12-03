@@ -88,9 +88,21 @@ export default function SuperAdminLoginPage() {
     try {
       const res = await SuperAdminApi.login(cleanEmail, password);
       if (res && res.success) {
+        const authUser = res.user || res.admin;
+        const isSuperAdmin =
+          authUser?.roleId === 'role-superadmin' ||
+          String(authUser?.roleTitle || '').toLowerCase() === 'super administrator' ||
+          String(authUser?.email || cleanEmail).toLowerCase() === 'superadmin@tropicalgyros.com';
+
+        if (!isSuperAdmin) {
+          setErrors({
+            general: 'Access denied. Regular Admin accounts must sign in through the Admin Portal.',
+          });
+          return;
+        }
+
         if (typeof window !== 'undefined') {
           localStorage.setItem('superadmin_token', res.token || 'jwt_active');
-          const authUser = res.user || res.admin;
           if (authUser) {
             localStorage.setItem('superadmin_user', JSON.stringify(authUser));
           }

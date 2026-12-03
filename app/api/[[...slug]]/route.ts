@@ -1831,6 +1831,22 @@ export async function POST(
         );
       }
 
+      if (path === 'superadmin/login') {
+        const isSuperAdmin =
+          admin.roleId === 'role-superadmin' ||
+          String(admin.roleTitle || '').toLowerCase() === 'super administrator' ||
+          cleanEmail === 'superadmin@tropicalgyros.com';
+        if (!isSuperAdmin) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Access denied. Only Super Administrators can sign in here. Please use the Admin Portal.',
+            },
+            { status: 403, headers: corsHeaders() }
+          );
+        }
+      }
+
       return NextResponse.json(
         {
           success: true,

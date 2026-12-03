@@ -15,9 +15,19 @@ export function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const token = localStorage.getItem('superadmin_token');
-      if (token && token.trim().length > 0) {
+      const savedUserStr = localStorage.getItem('superadmin_user');
+      const savedUser = savedUserStr ? JSON.parse(savedUserStr) : null;
+      const isSuperAdmin =
+        !savedUser ||
+        savedUser.roleId === 'role-superadmin' ||
+        String(savedUser.roleTitle || '').toLowerCase() === 'super administrator' ||
+        String(savedUser.email || '').toLowerCase() === 'superadmin@tropicalgyros.com';
+
+      if (token && token.trim().length > 0 && isSuperAdmin) {
         setIsAuthenticated(true);
       } else {
+        localStorage.removeItem('superadmin_token');
+        localStorage.removeItem('superadmin_user');
         setIsAuthenticated(false);
         router.replace('/login');
       }

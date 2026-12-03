@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -24,6 +24,28 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{
+    name?: string;
+    email?: string;
+    roleTitle?: string;
+    role?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('superadmin_user');
+      if (saved) {
+        setCurrentUser(JSON.parse(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const displayName = currentUser?.name || 'Admin';
+  const displayEmail = currentUser?.email || '';
+  const displayRole = currentUser?.roleTitle || currentUser?.role || 'Administrator';
+  const displayInitial = displayName.trim().charAt(0).toUpperCase() || 'A';
 
   const getPageTitle = () => {
     switch (pathname) {
@@ -170,24 +192,26 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
             className="flex items-center gap-2 p-1.5 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
           >
             <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-xs ring-2 ring-amber-300">
-              A
+              {displayInitial}
             </div>
             <span className="text-xs font-bold text-slate-800 hidden md:block">
-              Admin
+              {displayName}
             </span>
           </button>
 
           {showProfileMenu && (
             <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-in fade-in zoom-in-95">
               <div className="p-3 border-b border-slate-100">
-                <p className="text-xs font-bold text-slate-900">
-                  Super Administrator
+                <p className="text-xs font-bold text-slate-900 truncate">
+                  {displayName}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
-                  superadmin@tropicalgyros.com
-                </p>
+                {displayEmail && (
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {displayEmail}
+                  </p>
+                )}
                 <span className="mt-1.5 inline-block text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300">
-                  Master Authority
+                  {displayRole}
                 </span>
               </div>
 

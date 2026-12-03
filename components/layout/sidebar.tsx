@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -78,6 +78,32 @@ export function Sidebar({
       ],
     },
   ];
+
+  const [currentUser, setCurrentUser] = useState<{
+    name?: string;
+    roleTitle?: string;
+    role?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('superadmin_user');
+      if (saved) {
+        setCurrentUser(JSON.parse(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const displayName = currentUser?.name || 'Admin';
+  const displayRole = currentUser?.roleTitle || currentUser?.role || 'Administrator';
+  const displayInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('') || 'AD';
 
   return (
     <>
@@ -222,14 +248,14 @@ export function Sidebar({
         <div className="p-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm shrink-0 shadow-xs">
-              SA
+              {displayInitials}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-900 truncate">
-                Super Administrator
+                {displayName}
               </p>
               <p className="text-[11px] text-emerald-600 font-semibold truncate">
-                Master Authority
+                {displayRole}
               </p>
             </div>
           </div>

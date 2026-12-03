@@ -90,8 +90,9 @@ export default function SuperAdminLoginPage() {
       if (res && res.success) {
         if (typeof window !== 'undefined') {
           localStorage.setItem('superadmin_token', res.token || 'jwt_active');
-          if (res.user) {
-            localStorage.setItem('superadmin_user', JSON.stringify(res.user));
+          const authUser = res.user || res.admin;
+          if (authUser) {
+            localStorage.setItem('superadmin_user', JSON.stringify(authUser));
           }
         }
         router.push('/');

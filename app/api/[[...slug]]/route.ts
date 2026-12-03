@@ -665,10 +665,14 @@ export async function GET(
       }
 
       const historyQuery = {
-        ...matchQuery,
-        $or: [
-          { orderStatus: { $in: ['delivered', 'completed'] } },
-          { status: { $in: ['delivered', 'completed'] } },
+        $and: [
+          matchQuery,
+          {
+            $or: [
+              { orderStatus: { $in: ['delivered', 'completed'] } },
+              { status: { $in: ['delivered', 'completed'] } },
+            ],
+          },
         ],
       };
 

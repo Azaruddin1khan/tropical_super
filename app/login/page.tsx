@@ -20,23 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { SuperAdminApi } from '@/lib/api';
 
-const QUICK_ACCOUNTS = [
-  {
-    name: 'Master Authority',
-    email: 'superadmin@tropicalgyros.com',
-    role: 'Super Administrator',
-    badge: 'Master Authority',
-    color: 'amber',
-  },
-  {
-    name: 'Sarah Jenkins',
-    email: 'sarah.j@tropicalgyros.com',
-    role: 'Front Counter Clerk',
-    badge: 'Front Counter Clerk',
-    color: 'sky',
-  },
-];
-
 type AuthView = 'login' | 'forgot_step_email' | 'forgot_step_reset' | 'forgot_success';
 
 export default function SuperAdminLoginPage() {
@@ -79,12 +62,6 @@ export default function SuperAdminLoginPage() {
     general?: string;
   }>({});
   const [resetLoading, setResetLoading] = useState(false);
-
-  const handleQuickFill = (accEmail: string) => {
-    setEmail(accEmail);
-    setPassword('Admin@123');
-    setErrors({});
-  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -317,30 +294,6 @@ export default function SuperAdminLoginPage() {
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </form>
-
-            {/* Quick Demo Access Pills */}
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2 text-center">
-                Quick Fill Demo Authority
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                {QUICK_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => handleQuickFill(acc.email)}
-                    className="p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 text-left transition-all cursor-pointer group"
-                  >
-                    <span className="text-xs font-bold text-slate-800 group-hover:text-amber-900 block truncate">
-                      {acc.name}
-                    </span>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">
-                      {acc.badge}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 

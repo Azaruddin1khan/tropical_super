@@ -42,6 +42,17 @@ type AuthView = 'login' | 'forgot_step_email' | 'forgot_step_reset' | 'forgot_su
 export default function SuperAdminLoginPage() {
   const router = useRouter();
 
+  React.useEffect(() => {
+    try {
+      const token = localStorage.getItem('superadmin_token');
+      if (token && token.trim().length > 0) {
+        router.replace('/');
+      }
+    } catch {
+      // ignore
+    }
+  }, [router]);
+
   // Mode state
   const [authView, setAuthView] = useState<AuthView>('login');
 

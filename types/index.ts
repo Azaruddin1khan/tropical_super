@@ -263,6 +263,8 @@ export interface RestaurantSettings {
   deliveryFeeBsd: number;
   taxRate: number;
   platformFeeBsd: number;
+  autoSignupWalletCreditEnabled?: boolean;
+  signupWalletCreditAmount?: number;
   supportContact: string;
 }
 

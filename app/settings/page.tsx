@@ -163,6 +163,35 @@ export default function SettingsPage() {
                 Customer mobile app calculates distance from this kitchen address. Addresses greater than 3.0 miles are restricted to Store Pickup only.
               </p>
             </div>
+
+            {/* Automatic Signup Wallet Credit */}
+            <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-xl space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold text-sky-900 uppercase tracking-wider block">
+                    Automatic Signup Wallet Credit (Phone-Unique)
+                  </span>
+                  <p className="text-[11px] text-sky-700 leading-snug">
+                    Automatically credit new customers&apos; phone-linked wallet when they register.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-sky-600 cursor-pointer"
+                  checked={formData.autoSignupWalletCreditEnabled !== false}
+                  onChange={(e) => setFormData({ ...formData, autoSignupWalletCreditEnabled: e.target.checked })}
+                />
+              </div>
+              <div className="max-w-xs">
+                <Input
+                  label="Signup Bonus Amount (BSD)"
+                  type="number"
+                  step="0.5"
+                  value={formData.signupWalletCreditAmount ?? 5.0}
+                  onChange={(e) => setFormData({ ...formData, signupWalletCreditAmount: parseFloat(e.target.value) || 0 })}
+                />
+              </div>
+            </div>
           </CardContent>
         </Card>
 

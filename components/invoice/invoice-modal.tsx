@@ -74,7 +74,7 @@ export function InvoiceModal({
   // Address
   const addressStr = order?.deliveryAddress
     ? `${order.deliveryAddress.street}${order.deliveryAddress.apartment ? `, ${order.deliveryAddress.apartment}` : ''}, ${order.deliveryAddress.city}`
-    : 'Rosetta St & Mackey St, Palmdale, Nassau';
+    : '20 Rosetta St, Nassau';
 
   const fulfillmentType = order?.deliveryType === 'pickup' ? 'In-Store Pickup' : 'Direct Doorstep Delivery';
 
@@ -163,7 +163,7 @@ export function InvoiceModal({
                 <div className="text-xs text-slate-500 space-y-0.5 pt-1">
                   <p className="flex items-center gap-1.5">
                     <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                    Rosetta St & Mackey St, Palmdale, Nassau, Bahamas
+                    20 Rosetta St, Nassau, Bahamas
                   </p>
                   <p className="flex items-center gap-1.5">
                     <Phone className="w-3 h-3 text-slate-400 shrink-0" />
@@ -417,7 +417,7 @@ export function InvoiceModal({
                 Thank you for choosing Tropical Gyros! We appreciate your patronage.
               </p>
               <p className="text-[11px]">
-                Rosetta St & Mackey St &bull; Palmdale, Nassau &bull; Bahamas &bull; Tel: +1 (242) 325-GYRO
+                20 Rosetta St &bull; Nassau &bull; Bahamas &bull; Tel: +1 (242) 325-GYRO
               </p>
               <p className="text-[10px] text-slate-400 pt-1 font-mono">
                 Computer-generated official invoice &bull; Generated from Tropical Gyros Cloud ERP

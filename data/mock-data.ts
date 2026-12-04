@@ -1068,7 +1068,7 @@ export const initialSettings: RestaurantSettings = {
   tagline: 'Authentic Gyros, Bowls, Seafood & Salads',
   email: 'palmdale@tropicalgyros.com',
   phone: '+1 (242) 462-6299',
-  address: 'Rosetta Street & Mackey Street, Palmdale, Nassau, Bahamas',
+  address: '20 Rosetta St, Nassau, Bahamas',
   city: 'Nassau',
   state: 'New Providence',
   zipCode: 'N-4832',

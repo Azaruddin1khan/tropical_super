@@ -85,7 +85,7 @@ export async function sendVerificationEmail({
             </div>
             <div class="footer">
               &copy; ${new Date().getFullYear()} Tropical Gyros HQ. All rights reserved.<br>
-              Rosetta &amp; Mackey St, Nassau, The Bahamas
+              20 Rosetta St, Nassau, The Bahamas
             </div>
           </div>
         </body>

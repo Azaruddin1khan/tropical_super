@@ -576,7 +576,7 @@ export default function OrdersPage() {
                         , {selectedOrder.deliveryAddress.city} {selectedOrder.deliveryAddress.postalCode}
                       </>
                     ) : (
-                      'Customer Pickup • Tropical Gyros Flagship (Rosetta St & Mackey St)'
+                      'Customer Pickup • Tropical Gyros Flagship (20 Rosetta St, Nassau)'
                     )}
                   </p>
                 </div>

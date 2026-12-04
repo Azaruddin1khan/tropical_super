@@ -209,7 +209,7 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
         .bindPopup(`
           <div style="font-family: system-ui; min-width: 220px; padding: 4px;">
             <div style="font-weight: 800; font-size: 14px; color: #0f172a;">Tropical Gyros Flagship</div>
-            <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Rosetta St & Mackey St, Palmdale, Nassau</div>
+            <div style="font-size: 11px; color: #64748b; margin-top: 2px;">20 Rosetta St, Nassau</div>
             <div style="font-size: 11px; color: #0284c7; margin-top: 2px; font-weight: 600;">📞 +1 (242) 462-6299</div>
             <div style="margin-top: 8px; font-size: 11px; font-weight: 700; color: #166534; background: #dcfce7; padding: 4px 8px; border-radius: 6px; display: inline-block;">
               🍗 Central Flagship Dispatch • 3-Mile Zone

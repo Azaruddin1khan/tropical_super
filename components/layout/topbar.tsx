@@ -97,7 +97,7 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
             {getPageTitle()}
           </h1>
           <p className="text-[11px] text-slate-400 font-medium hidden sm:block">
-            Tropical Gyros Flagship • Rosetta St & Mackey St, Palmdale, Nassau
+            Tropical Gyros Flagship • 20 Rosetta St, Nassau
           </p>
         </div>
       </div>

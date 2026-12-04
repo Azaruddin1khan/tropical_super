@@ -179,6 +179,7 @@ export interface Order {
   customerEmail: string;
   customerPhone: string;
   deliveryType: 'delivery' | 'pickup';
+  fulfillmentType?: 'delivery' | 'pickup' | string;
   deliveryAddress?: {
     street: string;
     apartment?: string;

@@ -32,8 +32,12 @@ import { useSuperAdmin } from '@/context/super-admin-context';
 import { Order, OrderStatus } from '@/types';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
-const ORDER_TABS: Array<{ value: OrderStatus | 'all'; label: string }> = [
+type OrderTabValue = OrderStatus | 'all' | 'within_3_miles' | 'store_pickup';
+
+const ORDER_TABS: Array<{ value: OrderTabValue; label: string }> = [
   { value: 'all', label: 'All Orders' },
+  { value: 'within_3_miles', label: 'Within 3 Mi (Delivery)' },
+  { value: 'store_pickup', label: 'Over 3 Mi (Store Pickup)' },
   { value: 'pending', label: 'Pending' },
   { value: 'processing', label: 'Processing' },
   { value: 'preparing', label: 'Preparing' },
@@ -42,6 +46,11 @@ const ORDER_TABS: Array<{ value: OrderStatus | 'all'; label: string }> = [
   { value: 'completed', label: 'Completed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
+
+const isStorePickupOrOutside = (order: Order) =>
+  order.fulfillmentType === 'pickup' ||
+  order.deliveryType === 'pickup' ||
+  (order.deliveryAddress?.distanceMiles ?? 0) > 3.0;
 
 const ORDER_LIFECYCLE_STEPS: OrderStatus[] = [
   'pending',
@@ -55,7 +64,7 @@ const ORDER_LIFECYCLE_STEPS: OrderStatus[] = [
 export default function OrdersPage() {
   const { orders, drivers, updateOrderStatus, assignDriver, cancelOrder, markCodAsPaid } = useSuperAdmin();
 
-  const [activeTab, setActiveTab] = useState<OrderStatus | 'all'>('all');
+  const [activeTab, setActiveTab] = useState<OrderTabValue>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'total_desc' | 'total_asc'>('date_desc');
@@ -66,9 +75,18 @@ export default function OrdersPage() {
 
   // Tab counts
   const tabCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: orders.length };
+    const counts: Record<string, number> = {
+      all: orders.length,
+      within_3_miles: 0,
+      store_pickup: 0,
+    };
     orders.forEach((o) => {
       counts[o.orderStatus] = (counts[o.orderStatus] || 0) + 1;
+      if (isStorePickupOrOutside(o)) {
+        counts.store_pickup += 1;
+      } else {
+        counts.within_3_miles += 1;
+      }
     });
     return counts;
   }, [orders]);
@@ -81,7 +99,13 @@ export default function OrdersPage() {
         const key = order.id || (order as any)._id;
         if (!key || seen.has(key)) return false;
         seen.add(key);
-        if (activeTab !== 'all' && order.orderStatus !== activeTab) return false;
+        if (activeTab === 'within_3_miles') {
+          if (isStorePickupOrOutside(order)) return false;
+        } else if (activeTab === 'store_pickup') {
+          if (!isStorePickupOrOutside(order)) return false;
+        } else if (activeTab !== 'all' && order.orderStatus !== activeTab) {
+          return false;
+        }
         if (paymentFilter !== 'all' && order.paymentMethod !== paymentFilter) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
@@ -287,7 +311,21 @@ export default function OrdersPage() {
                           {order.deliveryAddress?.street ? `${order.deliveryAddress.street}, ${order.deliveryAddress.city}` : 'Store Pickup (Walk-in)'}
                         </span>
                         <span className="text-[11px] text-slate-400">
-                          {order.customerPhone} {order.deliveryAddress?.distanceMiles != null ? `(${order.deliveryAddress.distanceMiles} mi)` : ''}
+                          {order.customerPhone}{' '}
+                          {order.deliveryAddress?.distanceMiles != null ? (
+                            <span
+                              className={
+                                order.deliveryAddress.distanceMiles > 3.0
+                                  ? 'font-bold text-amber-700'
+                                  : ''
+                              }
+                            >
+                              ({order.deliveryAddress.distanceMiles.toFixed(1)} mi
+                              {order.deliveryAddress.distanceMiles > 3.0 ? ' • >3 Mi' : ''})
+                            </span>
+                          ) : (
+                            ''
+                          )}
                         </span>
                       </td>
 
@@ -311,7 +349,9 @@ export default function OrdersPage() {
                         <div className="space-y-1">
                           <PaymentStatusBadge status={order.paymentStatus} />
                           <span className="block text-[10px] uppercase font-bold text-slate-500">
-                            {order.paymentMethod === 'cod' ? 'COD' : order.paymentMethod.replace('_', ' ')}
+                            {order.paymentMethod === 'cod'
+                              ? (isStorePickupOrOutside(order) ? 'Pay at Store' : 'COD')
+                              : order.paymentMethod.replace('_', ' ')}
                           </span>
                         </div>
                       </td>
@@ -323,7 +363,11 @@ export default function OrdersPage() {
 
                       {/* Driver */}
                       <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
-                        {order.assignedDriverName ? (
+                        {isStorePickupOrOutside(order) ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                            Store Pickup (Self-Collect)
+                          </span>
+                        ) : order.assignedDriverName ? (
                           <div className="flex items-center gap-2 text-xs text-slate-700">
                             <div className="flex items-center gap-1.5 font-medium text-slate-800">
                               <Bike className="w-3.5 h-3.5 text-sky-600 shrink-0" />

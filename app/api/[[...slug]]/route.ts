@@ -787,14 +787,18 @@ export async function POST(
         customerEmail: cleanBody.customerEmail || 'customer@tropicalgyros.com',
         customerPhone: recipientPhone,
         fulfillmentType: cleanBody.fulfillmentType || 'delivery',
-        deliveryAddress: cleanBody.deliveryAddress || {
-          street: '14 Rosetta Street',
-          city: 'Palmdale, Nassau',
-          postalCode: 'N-4832',
-          distanceMiles: 1.2,
-          latitude: 25.0670,
-          longitude: -77.3230,
-        },
+        deliveryAddress:
+          cleanBody.deliveryAddress ||
+          (cleanBody.fulfillmentType === 'pickup'
+            ? null
+            : {
+                street: '14 Rosetta Street',
+                city: 'Palmdale, Nassau',
+                postalCode: 'N-4832',
+                distanceMiles: 1.2,
+                latitude: 25.0670,
+                longitude: -77.3230,
+              }),
         deliveryInstructions: cleanBody.deliveryInstructions || '',
         items: normalizedItems,
         subtotal: Number(cleanBody.subtotal) || 0,

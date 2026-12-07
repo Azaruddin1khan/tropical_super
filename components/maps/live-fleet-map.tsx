@@ -20,6 +20,7 @@ import {
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useSuperAdmin } from '@/context/super-admin-context';
 import { DeliveryStaff, Order } from '@/types';
 import {
   NASSAU_STREET_ROUTE,
@@ -28,9 +29,9 @@ import {
 } from '@/data/nassau-route';
 import 'leaflet/dist/leaflet.css';
 
-// Official Nassau Flagship Coordinates (Rosetta St, Palmdale, Nassau, Bahamas)
-const STORE_LOCATION: [number, number] = [25.068135, -77.327188]; // Tropical Gyros Flagship
-const DELIVERY_RADIUS_METERS = 4828; // Strict 3.0-mile boundary (1609.34m * 3)
+// Default fallback coordinates (Rosetta St, Palmdale, Nassau, Bahamas)
+const DEFAULT_STORE_LOCATION: [number, number] = [25.068135, -77.327188];
+const DEFAULT_DELIVERY_RADIUS_METERS = 4828; // Strict 3.0-mile boundary (1609.34m * 3)
 
 interface DriverTelemetry {
   driverId: string;
@@ -57,6 +58,20 @@ interface LiveFleetMapProps {
 }
 
 export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
+  const { settings } = useSuperAdmin();
+  const STORE_LOCATION: [number, number] = [
+    typeof settings?.restaurantLatitude === 'number'
+      ? settings.restaurantLatitude
+      : DEFAULT_STORE_LOCATION[0],
+    typeof settings?.restaurantLongitude === 'number'
+      ? settings.restaurantLongitude
+      : DEFAULT_STORE_LOCATION[1],
+  ];
+  const DELIVERY_RADIUS_METERS =
+    typeof settings?.maxDeliveryRadiusMiles === 'number'
+      ? settings.maxDeliveryRadiusMiles * 1609.34
+      : DEFAULT_DELIVERY_RADIUS_METERS;
+
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<{ [key: string]: any }>({});
@@ -64,64 +79,74 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
   const customerMarkersRef = useRef<{ [key: string]: any }>({});
 
   const [isSimulating, setIsSimulating] = useState(true);
-  const [selectedDriverId, setSelectedDriverId] = useState<string | null>('drv-001');
+  const [liveDrivers, setLiveDrivers] = useState<DeliveryStaff[]>(drivers);
+  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(
+    drivers[0]?.id || null
+  );
   const [mapStyle, setMapStyle] = useState<'streets' | 'osm' | 'satellite'>('streets');
   const tileLayerRef = useRef<any>(null);
 
-  // Initial Real Nassau Simulation Telemetry for Couriers
-  const [telemetry, setTelemetry] = useState<DriverTelemetry[]>([
-    {
-      driverId: 'drv-001',
-      driverName: 'Malik Bethel',
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      vehicleNumber: 'NP-8492',
-      vehicleType: 'Electric Scooter',
-      status: 'on_delivery',
-      orderId: 'TG-104',
-      customerName: 'Marcus Cole',
-      customerAddress: 'West Bay St, Saunders Beach, Nassau',
-      currentLat: NASSAU_STREET_ROUTE[Math.floor(NASSAU_STREET_ROUTE.length * 0.45)][0],
-      currentLng: NASSAU_STREET_ROUTE[Math.floor(NASSAU_STREET_ROUTE.length * 0.45)][1],
-      heading: 275,
-      speedKmh: 31,
-      batteryPct: 86,
-      routeProgress: 0.45,
-      waypoints: NASSAU_STREET_ROUTE,
-    },
-    {
-      driverId: 'drv-002',
-      driverName: 'Tariq Johnson',
-      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      vehicleNumber: 'BS-9912',
-      vehicleType: 'Motorcycle 150cc',
-      status: 'on_delivery',
-      orderId: 'TG-102',
-      customerName: 'Elena Rostova',
-      customerAddress: 'East Bay Street, Montagu Beach',
-      currentLat: NASSAU_EAST_ROUTE[Math.floor(NASSAU_EAST_ROUTE.length * 0.50)][0],
-      currentLng: NASSAU_EAST_ROUTE[Math.floor(NASSAU_EAST_ROUTE.length * 0.50)][1],
-      heading: 85,
-      speedKmh: 27,
-      batteryPct: 92,
-      routeProgress: 0.50,
-      waypoints: NASSAU_EAST_ROUTE,
-    },
-    {
-      driverId: 'drv-003',
-      driverName: 'Davonte Moss',
-      avatarUrl: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=150&auto=format&fit=crop&q=80',
-      vehicleNumber: 'NP-1042',
-      vehicleType: 'Electric Scooter',
-      status: 'available',
-      currentLat: NASSAU_PATROL_ROUTE[Math.floor(NASSAU_PATROL_ROUTE.length * 0.25)][0],
-      currentLng: NASSAU_PATROL_ROUTE[Math.floor(NASSAU_PATROL_ROUTE.length * 0.25)][1],
-      heading: 220,
-      speedKmh: 18,
-      batteryPct: 74,
-      routeProgress: 0.25,
-      waypoints: NASSAU_PATROL_ROUTE,
-    },
-  ]);
+  useEffect(() => {
+    setLiveDrivers(drivers);
+  }, [drivers]);
+
+  // Real-time telemetry built directly from MongoDB drivers & active orders
+  const [telemetry, setTelemetry] = useState<DriverTelemetry[]>([]);
+
+  useEffect(() => {
+    const activeDrivers = (liveDrivers || []).filter((d) => d.isActive !== false);
+    const mapped: DriverTelemetry[] = activeDrivers.map((d, idx) => {
+      const activeOrder = orders.find(
+        (o) =>
+          o.assignedDriverId === d.id &&
+          ['out_for_delivery', 'preparing', 'processing'].includes(o.orderStatus)
+      );
+      const hasLiveCoords =
+        typeof d.latitude === 'number' &&
+        typeof d.longitude === 'number' &&
+        Number.isFinite(d.latitude) &&
+        Number.isFinite(d.longitude) &&
+        d.latitude !== 0;
+
+      const offset = idx * 0.0006;
+      const lat = hasLiveCoords ? d.latitude! : STORE_LOCATION[0] + offset;
+      const lng = hasLiveCoords ? d.longitude! : STORE_LOCATION[1] - offset;
+
+      const destLat = (activeOrder?.deliveryAddress as any)?.latitude;
+      const destLng = (activeOrder?.deliveryAddress as any)?.longitude;
+      const waypoints: [number, number][] =
+        typeof destLat === 'number' && typeof destLng === 'number' && destLat !== 0
+          ? [
+              [lat, lng],
+              [destLat, destLng],
+            ]
+          : [[lat, lng]];
+
+      return {
+        driverId: d.id,
+        driverName: d.name,
+        avatarUrl:
+          d.avatarUrl ||
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+        vehicleNumber: d.vehicleNumber || 'N/A',
+        vehicleType: d.vehicleType || 'Scooter',
+        status: activeOrder ? 'on_delivery' : d.status,
+        orderId: activeOrder?.id,
+        customerName: activeOrder?.customerName,
+        customerAddress: activeOrder?.deliveryAddress
+          ? `${activeOrder.deliveryAddress.street}, ${activeOrder.deliveryAddress.city}`
+          : undefined,
+        currentLat: lat,
+        currentLng: lng,
+        heading: typeof d.headingDeg === 'number' ? d.headingDeg : 0,
+        speedKmh: typeof d.speedKmh === 'number' ? Math.round(d.speedKmh) : 0,
+        batteryPct: 90,
+        routeProgress: 0,
+        waypoints,
+      };
+    });
+    setTelemetry(mapped);
+  }, [liveDrivers, orders, STORE_LOCATION[0], STORE_LOCATION[1]]);
 
   // 1. Initialize Leaflet Map (Browser Only)
   useEffect(() => {
@@ -364,53 +389,21 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
     });
   }, [telemetry, selectedDriverId]);
 
-  // 3. Live Simulation Ticker (Simulates live GPS movements on Nassau roads)
+  // 3. Live Real-Time GPS Polling from MongoDB (/api/superadmin/delivery-staff)
   useEffect(() => {
     if (!isSimulating) return;
 
-    const interval = setInterval(() => {
-      setTelemetry((prev) =>
-        prev.map((driver) => {
-          if (driver.status === 'offline') return driver;
+    const fetchLiveGps = async () => {
+      try {
+        const res = await fetch('/api/superadmin/delivery-staff');
+        const json = await res.json();
+        if (json?.success && Array.isArray(json.data)) {
+          setLiveDrivers(json.data);
+        }
+      } catch (_) {}
+    };
 
-          // Increment route progress slightly along waypoints
-          let newProgress = driver.routeProgress + 0.015;
-          if (newProgress > 0.95) newProgress = 0.05; // Loop back for perpetual live demo
-
-          const totalSegments = driver.waypoints.length - 1;
-          const segmentIndex = Math.min(
-            Math.floor(newProgress * totalSegments),
-            totalSegments - 1
-          );
-          const segmentProgress = (newProgress * totalSegments) - segmentIndex;
-
-          const p1 = driver.waypoints[segmentIndex];
-          const p2 = driver.waypoints[segmentIndex + 1];
-
-          const newLat = p1[0] + (p2[0] - p1[0]) * segmentProgress;
-          const newLng = p1[1] + (p2[1] - p1[1]) * segmentProgress;
-
-          // Dynamic heading based on movement vector
-          const dLng = p2[1] - p1[1];
-          const dLat = p2[0] - p1[0];
-          const calculatedHeading = (Math.atan2(dLng, dLat) * 180 / Math.PI + 360) % 360;
-
-          // Add realistic GPS noise & speed fluctuation
-          const speedVariance = (Math.random() - 0.5) * 3;
-          const newSpeed = Math.max(16, Math.min(38, Math.round(driver.speedKmh + speedVariance)));
-
-          return {
-            ...driver,
-            routeProgress: newProgress,
-            currentLat: Number(newLat.toFixed(6)),
-            currentLng: Number(newLng.toFixed(6)),
-            heading: Math.round(calculatedHeading),
-            speedKmh: newSpeed,
-          };
-        })
-      );
-    }, 1800);
-
+    const interval = setInterval(fetchLiveGps, 5000);
     return () => clearInterval(interval);
   }, [isSimulating]);
 

@@ -232,6 +232,11 @@ export interface DeliveryStaff {
   completedDeliveries: number;
   unremittedCashBsd: number;
   isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+  speedKmh?: number;
+  headingDeg?: number;
+  lastLocationUpdate?: string;
 }
 
 export interface Customer {
@@ -259,6 +264,8 @@ export interface RestaurantSettings {
   state: string;
   zipCode: string;
   businessHours: string;
+  restaurantLatitude?: number;
+  restaurantLongitude?: number;
   maxDeliveryRadiusMiles: number; // Strict 3.0 miles
   deliveryFeeBsd: number;
   taxRate: number;

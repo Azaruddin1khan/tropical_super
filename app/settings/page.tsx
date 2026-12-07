@@ -143,6 +143,73 @@ export default function SettingsPage() {
               />
             </div>
 
+            <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-xl space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Restaurant GPS Coordinates (Dynamic Map & 3-Mile Center)
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    Updates Customer App, Delivery App, Admin & Super Admin Maps automatically.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        restaurantLatitude: 25.068135,
+                        restaurantLongitude: -77.327188,
+                      })
+                    }
+                    className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer"
+                  >
+                    🇧🇸 Nassau, Bahamas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        restaurantLatitude: 26.9124,
+                        restaurantLongitude: 75.7873,
+                      })
+                    }
+                    className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer"
+                  >
+                    🇮🇳 Jaipur (Test)
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Restaurant Latitude"
+                  type="number"
+                  step="0.000001"
+                  value={(formData.restaurantLatitude ?? 25.068135).toString()}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      restaurantLatitude: parseFloat(e.target.value) || 25.068135,
+                    })
+                  }
+                />
+                <Input
+                  label="Restaurant Longitude"
+                  type="number"
+                  step="0.000001"
+                  value={(formData.restaurantLongitude ?? -77.327188).toString()}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      restaurantLongitude: parseFloat(e.target.value) || -77.327188,
+                    })
+                  }
+                />
+              </div>
+            </div>
+
             {/* Strict Radius Highlight */}
             <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
               <div className="flex items-center justify-between">

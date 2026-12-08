@@ -85,6 +85,9 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
   );
   const [mapStyle, setMapStyle] = useState<'streets' | 'osm' | 'satellite'>('streets');
   const tileLayerRef = useRef<any>(null);
+  const routeCacheRef = useRef<Record<string, [number, number][]>>({});
+  const fetchingRoutesRef = useRef<Set<string>>(new Set());
+  const [routeTick, setRouteTick] = useState(0);
 
   useEffect(() => {
     setLiveDrivers(drivers);
@@ -114,13 +117,48 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
 
       const destLat = (activeOrder?.deliveryAddress as any)?.latitude;
       const destLng = (activeOrder?.deliveryAddress as any)?.longitude;
-      const waypoints: [number, number][] =
-        typeof destLat === 'number' && typeof destLng === 'number' && destLat !== 0
-          ? [
+      let waypoints: [number, number][] = [[lat, lng]];
+
+      if (
+        typeof destLat === 'number' &&
+        typeof destLng === 'number' &&
+        Number.isFinite(destLat) &&
+        Number.isFinite(destLng) &&
+        destLat !== 0
+      ) {
+        const dLat = Math.abs(lat - destLat);
+        const dLng = Math.abs(lng - destLng);
+        // Only draw/route local deliveries (< ~50 miles) so stale cross-ocean orders don't draw straight lines
+        if (dLat < 0.8 && dLng < 0.8) {
+          const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)}->${destLat.toFixed(3)},${destLng.toFixed(3)}`;
+          const cached = routeCacheRef.current[cacheKey];
+          if (cached && cached.length > 1) {
+            waypoints = cached;
+          } else {
+            waypoints = [
               [lat, lng],
               [destLat, destLng],
-            ]
-          : [[lat, lng]];
+            ];
+            if (!fetchingRoutesRef.current.has(cacheKey)) {
+              fetchingRoutesRef.current.add(cacheKey);
+              fetch(
+                `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${destLng},${destLat}?overview=full&geometries=geojson`
+              )
+                .then((r) => r.json())
+                .then((data) => {
+                  const coords = data?.routes?.[0]?.geometry?.coordinates;
+                  if (Array.isArray(coords) && coords.length > 1) {
+                    routeCacheRef.current[cacheKey] = coords.map(
+                      ([cLng, cLat]: [number, number]) => [cLat, cLng]
+                    );
+                    setRouteTick((t) => t + 1);
+                  }
+                })
+                .catch(() => {});
+            }
+          }
+        }
+      }
 
       return {
         driverId: d.id,
@@ -146,7 +184,7 @@ export function LiveFleetMap({ drivers, orders }: LiveFleetMapProps) {
       };
     });
     setTelemetry(mapped);
-  }, [liveDrivers, orders, STORE_LOCATION[0], STORE_LOCATION[1]]);
+  }, [liveDrivers, orders, STORE_LOCATION[0], STORE_LOCATION[1], routeTick]);
 
   // 1. Initialize Leaflet Map (Browser Only)
   useEffect(() => {

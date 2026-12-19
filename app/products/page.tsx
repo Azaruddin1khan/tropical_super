@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Pagination, usePagination } from '@/components/ui/pagination';
+import { AutoScrollProductImage } from '@/components/ui/auto-scroll-product-image';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Product } from '@/types';
 import { formatCurrency, compressImageToDataUrl } from '@/lib/utils';
@@ -383,11 +384,11 @@ export default function ProductsPage() {
               >
                 <div>
                   <div className="relative h-44 w-full bg-slate-100">
-                    <Image
-                      src={product.imageUrl}
+                    <AutoScrollProductImage
+                      images={product.images}
+                      fallbackUrl={product.imageUrl}
                       alt={product.name}
-                      fill
-                      className="object-cover"
+                      showDots={true}
                     />
                     <div className="absolute top-2 left-2 flex items-center gap-1.5">
                       <span className="text-[11px] font-bold bg-white/95 backdrop-blur text-slate-800 px-2 py-0.5 rounded-full shadow-sm">
@@ -524,11 +525,11 @@ export default function ProductsPage() {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                            <Image
-                              src={product.imageUrl}
+                            <AutoScrollProductImage
+                              images={product.images}
+                              fallbackUrl={product.imageUrl}
                               alt={product.name}
-                              fill
-                              className="object-cover"
+                              showDots={false}
                             />
                           </div>
                           <div>

@@ -16,6 +16,9 @@ import {
   List,
   Leaf,
   Edit,
+  Upload,
+  ImagePlus,
+  X,
 } from 'lucide-react';
 import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,7 +28,7 @@ import { Modal } from '@/components/ui/modal';
 import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Product } from '@/types';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, compressImageToDataUrl } from '@/lib/utils';
 
 const IMAGE_PRESETS = [
   { label: 'Meat Gyro Wrap', url: '/images/gyro_with_fries.jpg' },
@@ -65,6 +68,7 @@ export default function ProductsPage() {
     description: '',
     price: '',
     imageUrl: '/images/gyro_with_fries.jpg',
+    images: ['/images/gyro_with_fries.jpg'] as string[],
     isAvailable: true,
     isFeatured: false,
     isVegetarian: false,
@@ -72,6 +76,8 @@ export default function ProductsPage() {
     ingredients: '',
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [customImageUrl, setCustomImageUrl] = useState('');
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
 
   const filteredProducts = products.filter((product) => {
     if (selectedCategory !== 'all' && product.categoryId !== selectedCategory) return false;
@@ -97,38 +103,114 @@ export default function ProductsPage() {
     paginatedItems: paginatedProducts,
   } = usePagination(filteredProducts, 12);
 
+  const isDrinkCategory = (catId: string) => {
+    const cat = categories.find((c) => c.id === catId);
+    const name = (cat?.name || '').toLowerCase();
+    return /drink|beverage|juice|smoothie|shake|soda/.test(name);
+  };
+
   const openAddModal = () => {
+    const defaultCatId = categories[0]?.id || '';
+    const defaultImg = '/images/gyro_with_fries.jpg';
     setFormData({
       name: '',
-      categoryId: categories[0]?.id || '',
+      categoryId: defaultCatId,
       description: '',
       price: '',
-      imageUrl: '/images/gyro_with_fries.jpg',
+      imageUrl: defaultImg,
+      images: [defaultImg],
       isAvailable: true,
       isFeatured: false,
       isVegetarian: false,
-      spicyLevel: 1,
+      spicyLevel: isDrinkCategory(defaultCatId) ? -1 : 1,
       ingredients: '',
     });
+    setCustomImageUrl('');
     setFormErrors({});
     setIsAddModalOpen(true);
   };
 
   const openEditModal = (product: Product) => {
+    const existingImages =
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.imageUrl
+        ? [product.imageUrl]
+        : ['/images/gyro_with_fries.jpg'];
     setEditingProduct(product);
     setFormData({
       name: product.name,
       categoryId: product.categoryId,
       description: product.description,
       price: product.price.toString(),
-      imageUrl: product.imageUrl,
+      imageUrl: existingImages[0],
+      images: existingImages,
       isAvailable: product.isAvailable,
       isFeatured: product.isFeatured,
       isVegetarian: product.isVegetarian,
-      spicyLevel: product.spicyLevel,
+      spicyLevel: product.spicyLevel ?? (isDrinkCategory(product.categoryId) ? -1 : 0),
       ingredients: product.ingredients.join(', '),
     });
+    setCustomImageUrl('');
     setFormErrors({});
+  };
+
+  const handleProductFilesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setIsUploadingImages(true);
+    try {
+      const dataUrls = await Promise.all(files.map((f) => compressImageToDataUrl(f)));
+      setFormData((prev) => {
+        const merged = Array.from(new Set([...prev.images, ...dataUrls.filter(Boolean)]));
+        return {
+          ...prev,
+          images: merged,
+          imageUrl: merged[0] || prev.imageUrl,
+        };
+      });
+    } catch (err) {
+      console.error('Image upload error:', err);
+    } finally {
+      setIsUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = customImageUrl.trim();
+    if (!trimmed) return;
+    setFormData((prev) => {
+      const merged = Array.from(new Set([...prev.images, trimmed]));
+      return {
+        ...prev,
+        images: merged,
+        imageUrl: merged[0] || trimmed,
+      };
+    });
+    setCustomImageUrl('');
+  };
+
+  const handleSetPrimaryImage = (url: string) => {
+    setFormData((prev) => {
+      const reordered = [url, ...prev.images.filter((img) => img !== url)];
+      return {
+        ...prev,
+        images: reordered,
+        imageUrl: url,
+      };
+    });
+  };
+
+  const handleRemoveImage = (url: string) => {
+    setFormData((prev) => {
+      const remaining = prev.images.filter((img) => img !== url);
+      return {
+        ...prev,
+        images: remaining,
+        imageUrl: remaining[0] || '/images/gyro_with_fries.jpg',
+      };
+    });
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -153,6 +235,12 @@ export default function ProductsPage() {
       ? formData.ingredients.split(',').map((s) => s.trim()).filter(Boolean)
       : ['Fresh herbs', 'Caribbean spices'];
 
+    const normalizedImages =
+      formData.images.length > 0
+        ? formData.images
+        : [formData.imageUrl || '/images/gyro_with_fries.jpg'];
+    const primaryImage = normalizedImages[0];
+
     if (editingProduct) {
       editProduct({
         ...editingProduct,
@@ -161,7 +249,8 @@ export default function ProductsPage() {
         categoryName,
         description: formData.description,
         price: parseFloat(formData.price),
-        imageUrl: formData.imageUrl,
+        imageUrl: primaryImage,
+        images: normalizedImages,
         isAvailable: formData.isAvailable,
         isFeatured: formData.isFeatured,
         isVegetarian: formData.isVegetarian,
@@ -176,7 +265,8 @@ export default function ProductsPage() {
         categoryName,
         description: formData.description,
         price: parseFloat(formData.price),
-        imageUrl: formData.imageUrl,
+        imageUrl: primaryImage,
+        images: normalizedImages,
         isAvailable: formData.isAvailable,
         isFeatured: formData.isFeatured,
         isVegetarian: formData.isVegetarian,
@@ -577,17 +667,33 @@ export default function ProductsPage() {
               <Select
                 label="Category *"
                 value={formData.categoryId}
-                onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                onChange={(e) => {
+                  const nextCatId = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    categoryId: nextCatId,
+                    spicyLevel: isDrinkCategory(nextCatId)
+                      ? -1
+                      : prev.spicyLevel === -1
+                      ? 0
+                      : prev.spicyLevel,
+                  }));
+                }}
                 options={categories.map((c) => ({ label: c.name, value: c.id }))}
               />
 
               <Select
                 label="Spiciness Level"
                 value={(formData.spicyLevel ?? 0).toString()}
-                onChange={(e) =>
-                  setFormData({ ...formData, spicyLevel: parseInt(e.target.value) || 0 })
-                }
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10);
+                  setFormData({
+                    ...formData,
+                    spicyLevel: Number.isNaN(parsed) ? 0 : parsed,
+                  });
+                }}
                 options={[
+                  { label: 'Not Applicable (Drinks / Desserts)', value: '-1' },
                   { label: 'Mild (No Hot Pepper)', value: '0' },
                   { label: 'Medium (Caribbean Seasoned)', value: '1' },
                   { label: 'Spicy (Scotch Bonnet Kick)', value: '2' },
@@ -611,34 +717,128 @@ export default function ProductsPage() {
               onChange={(e) => setFormData({ ...formData, ingredients: e.target.value })}
             />
 
-            {/* Image Preset Selector */}
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Food Image Asset
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {IMAGE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, imageUrl: preset.url })}
-                    className={`relative h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      formData.imageUrl === preset.url
-                        ? 'border-amber-500 ring-2 ring-amber-500/20 shadow'
-                        : 'border-slate-200 opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <Image
-                      src={preset.url}
-                      alt={preset.label}
-                      fill
-                      className="object-cover"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] py-0.5 truncate text-center">
-                      {preset.label}
-                    </span>
-                  </button>
-                ))}
+            {/* Product Images: Upload Multiple, URL, and Presets */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium text-slate-700">
+                  Product Images ({formData.images.length} selected — first is primary)
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold cursor-pointer hover:bg-amber-100 transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{isUploadingImages ? 'Uploading...' : 'Upload Multiple Images'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={handleProductFilesUpload}
+                  />
+                </label>
+              </div>
+
+              {formData.images.length > 0 && (
+                <div className="grid grid-cols-4 gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  {formData.images.map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl.slice(0, 40)}-${idx}`}
+                      className={`relative h-20 rounded-lg overflow-hidden border-2 group ${
+                        idx === 0
+                          ? 'border-amber-500 ring-2 ring-amber-500/20'
+                          : 'border-slate-200'
+                      }`}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Product ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      {idx === 0 ? (
+                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-600 text-white text-[9px] font-bold">
+                          Primary
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSetPrimaryImage(imgUrl)}
+                          className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        >
+                          Set Primary
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(imgUrl)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer"
+                        title="Remove image"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={customImageUrl}
+                  onChange={(e) => setCustomImageUrl(e.target.value)}
+                  placeholder="Or paste custom image URL (https://...)"
+                  className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAddImageUrl}
+                  className="text-xs px-3 py-1.5 h-auto"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 mr-1" />
+                  Add URL
+                </Button>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-medium text-slate-500 mb-1.5">
+                  Or click preset assets to add/toggle:
+                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {IMAGE_PRESETS.map((preset) => {
+                    const isSelected = formData.images.includes(preset.url);
+                    return (
+                      <button
+                        key={preset.url}
+                        type="button"
+                        onClick={() => {
+                          if (isSelected) {
+                            handleSetPrimaryImage(preset.url);
+                          } else {
+                            setFormData((prev) => ({
+                              ...prev,
+                              images: [...prev.images, preset.url],
+                              imageUrl: prev.images[0] || preset.url,
+                            }));
+                          }
+                        }}
+                        className={`relative h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-amber-500 ring-2 ring-amber-500/20 shadow'
+                            : 'border-slate-200 opacity-60 hover:opacity-100'
+                        }`}
+                      >
+                        <Image
+                          src={preset.url}
+                          alt={preset.label}
+                          fill
+                          unoptimized
+                          className="object-cover"
+                        />
+                        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] py-0.5 truncate text-center">
+                          {preset.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

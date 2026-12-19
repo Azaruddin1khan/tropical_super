@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Layers,
   Edit,
+  Upload,
 } from 'lucide-react';
 import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,7 +23,7 @@ import { Modal } from '@/components/ui/modal';
 import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Category } from '@/types';
-import { isDuplicateCategoryName } from '@/lib/utils';
+import { isDuplicateCategoryName, compressImageToDataUrl } from '@/lib/utils';
 
 const CATEGORY_IMAGE_PRESETS = [
   { label: 'Meat Gyros Wrap', url: '/images/gyro_with_fries.jpg' },
@@ -50,6 +51,24 @@ export default function CategoriesPage() {
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [isUploadingCategoryImage, setIsUploadingCategoryImage] = useState(false);
+
+  const handleCategoryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingCategoryImage(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      if (dataUrl) {
+        setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
+      }
+    } catch (err) {
+      console.error('Category image upload error:', err);
+    } finally {
+      setIsUploadingCategoryImage(false);
+      e.target.value = '';
+    }
+  };
 
   const {
     currentPage,
@@ -339,10 +358,46 @@ export default function CategoriesPage() {
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Category Banner Image
-              </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Category Banner Image
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold cursor-pointer hover:bg-amber-100 transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{isUploadingCategoryImage ? 'Uploading...' : 'Upload Custom Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCategoryImageUpload}
+                  />
+                </label>
+              </div>
+
+              {formData.imageUrl && (
+                <div className="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-200">
+                  <img
+                    src={formData.imageUrl}
+                    alt="Selected category banner"
+                    className="w-16 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                  />
+                  <input
+                    type="url"
+                    value={formData.imageUrl.startsWith('data:') ? '' : formData.imageUrl}
+                    onChange={(e) =>
+                      setFormData({ ...formData, imageUrl: e.target.value || '/images/gyro_with_fries.jpg' })
+                    }
+                    placeholder={
+                      formData.imageUrl.startsWith('data:')
+                        ? 'Custom uploaded image ready'
+                        : 'Or paste image URL (https://...)'
+                    }
+                    className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
+
               <div className="grid grid-cols-3 gap-2">
                 {CATEGORY_IMAGE_PRESETS.map((preset) => (
                   <button
@@ -359,6 +414,7 @@ export default function CategoriesPage() {
                       src={preset.url}
                       alt={preset.label}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                     <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] py-0.5 truncate text-center font-medium">

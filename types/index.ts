@@ -139,6 +139,7 @@ export interface Category {
   name: string;
   description: string;
   imageUrl: string;
+  images?: string[];
   productCount: number;
   displayOrder: number;
   isActive: boolean;
@@ -153,6 +154,7 @@ export interface Product {
   price: number;
   discountPrice?: number;
   imageUrl: string;
+  images?: string[];
   isAvailable: boolean;
   isFeatured: boolean;
   isVegetarian: boolean;
@@ -169,6 +171,7 @@ export interface OrderItem {
   price: number;
   quantity: number;
   imageUrl: string;
+  images?: string[];
   specialInstructions?: string;
 }
 

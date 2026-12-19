@@ -582,31 +582,36 @@ export default function OrdersPage() {
                 </div>
 
                 {/* Kitchen Bag Pickup Barcode & QR Pass */}
-                <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                      Kitchen Bag Pickup Pass
-                    </span>
-                    <span className="font-mono font-black text-slate-900 text-xs block">
+                <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex flex-col gap-2.5 overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
+                        Kitchen Bag Pickup Pass
+                      </span>
+                      <span className="text-[10px] text-slate-500 block">
+                        Courier scans to confirm pickup
+                      </span>
+                    </div>
+                    <span className="font-mono font-black text-slate-900 text-xs bg-amber-100/90 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">
                       {selectedOrder.barcodeId || selectedOrder.id}
                     </span>
-                    <span className="text-[10px] text-slate-500 block">
-                      Courier scans to confirm pickup
-                    </span>
                   </div>
-                  <div className="flex items-center gap-2 bg-white p-1.5 rounded-lg border border-amber-200/80">
+
+                  <div className="flex items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-amber-200/80 overflow-hidden w-full">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent(`KB-${selectedOrder.id}`)}`}
                       alt="Kitchen QR"
-                      className="w-11 h-11 object-contain rounded"
+                      className="w-12 h-12 shrink-0 object-contain rounded"
                     />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://barcodeapi.org/api/128/${encodeURIComponent(`KB-${selectedOrder.id}`)}`}
-                      alt="Kitchen Barcode"
-                      className="h-8 max-w-[100px] object-contain hidden sm:block"
-                    />
+                    <div className="flex-1 min-w-0 flex justify-end overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://barcodeapi.org/api/128/${encodeURIComponent(`KB-${selectedOrder.id}`)}`}
+                        alt="Kitchen Barcode"
+                        className="h-10 w-full max-w-[170px] object-contain object-right"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

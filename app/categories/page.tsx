@@ -14,6 +14,7 @@ import {
   Layers,
   Edit,
   Upload,
+  ImagePlus,
 } from 'lucide-react';
 import { SuperAdminLayout } from '@/components/layout/super-admin-layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,16 +25,6 @@ import { Pagination, usePagination } from '@/components/ui/pagination';
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Category } from '@/types';
 import { isDuplicateCategoryName, compressImageToDataUrl } from '@/lib/utils';
-
-const CATEGORY_IMAGE_PRESETS = [
-  { label: 'Meat Gyros Wrap', url: '/images/gyro_with_fries.jpg' },
-  { label: 'Sea Food Gyro', url: '/images/conch_crispy_salad.jpg' },
-  { label: 'Gyro Bowls', url: '/images/jerk_chicken_bowl.jpg' },
-  { label: 'Large Salads', url: '/images/bbq_salmon_salad.jpg' },
-  { label: 'Small Salads', url: '/images/chicken_tropical_salad.jpg' },
-  { label: 'Sides & Drinks', url: '/images/tropical_smoothies.jpg' },
-  { label: 'Menu Board', url: '/images/menu_board.png' },
-];
 
 export default function CategoriesPage() {
   const { categories, products, addCategory, editCategory, deleteCategory, toggleCategoryActive } = useSuperAdmin();
@@ -52,6 +43,14 @@ export default function CategoriesPage() {
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isUploadingCategoryImage, setIsUploadingCategoryImage] = useState(false);
+  const [customCategoryUrl, setCustomCategoryUrl] = useState('');
+
+  const handleAddCategoryImageUrl = () => {
+    const trimmed = customCategoryUrl.trim();
+    if (!trimmed) return;
+    setFormData((prev) => ({ ...prev, imageUrl: trimmed }));
+    setCustomCategoryUrl('');
+  };
 
   const handleCategoryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -376,52 +375,40 @@ export default function CategoriesPage() {
               </div>
 
               {formData.imageUrl && (
-                <div className="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   <img
                     src={formData.imageUrl}
                     alt="Selected category banner"
-                    className="w-16 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                    className="w-20 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
                   />
-                  <input
-                    type="url"
-                    value={formData.imageUrl.startsWith('data:') ? '' : formData.imageUrl}
-                    onChange={(e) =>
-                      setFormData({ ...formData, imageUrl: e.target.value || '/images/gyro_with_fries.jpg' })
-                    }
-                    placeholder={
-                      formData.imageUrl.startsWith('data:')
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-slate-700">Selected Category Image</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {formData.imageUrl.startsWith('data:')
                         ? 'Custom uploaded image ready'
-                        : 'Or paste image URL (https://...)'
-                    }
-                    className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
+                        : formData.imageUrl}
+                    </p>
+                  </div>
                 </div>
               )}
 
-              <div className="grid grid-cols-3 gap-2">
-                {CATEGORY_IMAGE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, imageUrl: preset.url })}
-                    className={`relative h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      formData.imageUrl === preset.url
-                        ? 'border-amber-500 ring-2 ring-amber-500/20 shadow'
-                        : 'border-slate-200 opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <Image
-                      src={preset.url}
-                      alt={preset.label}
-                      fill
-                      unoptimized
-                      className="object-cover"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] py-0.5 truncate text-center font-medium">
-                      {preset.label}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={customCategoryUrl}
+                  onChange={(e) => setCustomCategoryUrl(e.target.value)}
+                  placeholder="Or paste custom image URL (https://...)"
+                  className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAddCategoryImageUrl}
+                  className="text-xs px-3 py-1.5 h-auto"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 mr-1" />
+                  Add URL
+                </Button>
               </div>
             </div>
 

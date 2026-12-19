@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import {
   UtensilsCrossed,
   Plus,
@@ -30,17 +29,6 @@ import { AutoScrollProductImage } from '@/components/ui/auto-scroll-product-imag
 import { useSuperAdmin } from '@/context/super-admin-context';
 import { Product } from '@/types';
 import { formatCurrency, compressImageToDataUrl } from '@/lib/utils';
-
-const IMAGE_PRESETS = [
-  { label: 'Meat Gyro Wrap', url: '/images/gyro_with_fries.jpg' },
-  { label: 'Jerk Chicken Bowl', url: '/images/jerk_chicken_bowl.jpg' },
-  { label: 'BBQ Salmon Salad', url: '/images/bbq_salmon_salad.jpg' },
-  { label: 'Tropical Chicken Salad', url: '/images/tropical_chicken_salad.jpg' },
-  { label: 'Crispy Conch Salad', url: '/images/conch_crispy_salad.jpg' },
-  { label: 'Grilled Veggies Bowl', url: '/images/grilled_veggies_bowl.jpg' },
-  { label: 'Jerk Chicken Salad', url: '/images/jerk_chicken_salad.jpg' },
-  { label: 'Tropical Smoothies', url: '/images/tropical_smoothies.jpg' },
-];
 
 export default function ProductsPage() {
   const {
@@ -796,50 +784,6 @@ export default function ProductsPage() {
                   <ImagePlus className="w-3.5 h-3.5 mr-1" />
                   Add URL
                 </Button>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-medium text-slate-500 mb-1.5">
-                  Or click preset assets to add/toggle:
-                </p>
-                <div className="grid grid-cols-4 gap-2">
-                  {IMAGE_PRESETS.map((preset) => {
-                    const isSelected = formData.images.includes(preset.url);
-                    return (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        onClick={() => {
-                          if (isSelected) {
-                            handleSetPrimaryImage(preset.url);
-                          } else {
-                            setFormData((prev) => ({
-                              ...prev,
-                              images: [...prev.images, preset.url],
-                              imageUrl: prev.images[0] || preset.url,
-                            }));
-                          }
-                        }}
-                        className={`relative h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                          isSelected
-                            ? 'border-amber-500 ring-2 ring-amber-500/20 shadow'
-                            : 'border-slate-200 opacity-60 hover:opacity-100'
-                        }`}
-                      >
-                        <Image
-                          src={preset.url}
-                          alt={preset.label}
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] py-0.5 truncate text-center">
-                          {preset.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
             </div>
 

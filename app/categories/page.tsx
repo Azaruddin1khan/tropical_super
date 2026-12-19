@@ -194,101 +194,98 @@ export default function CategoriesPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedCategories.map((category) => {
-            const actualCount = products.filter((p) => p.categoryId === category.id).length;
+                const actualCount = products.filter((p) => p.categoryId === category.id).length;
 
-            return (
-              <Card
-                key={category.id}
-                className="overflow-hidden hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative h-44 w-full bg-slate-100">
-                    <Image
-                      src={category.imageUrl || '/images/gyro_with_fries.jpg'}
-                      alt={category.name}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute top-3 left-3">
-                      <span className="text-xs font-bold bg-white/95 backdrop-blur text-slate-800 px-2.5 py-1 rounded-full shadow-sm">
-                        Order #{category.displayOrder}
-                      </span>
+                return (
+                  <Card
+                    key={category.id}
+                    className="overflow-hidden hover:shadow-md transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-44 w-full bg-slate-100">
+                        <Image
+                          src={category.imageUrl || '/images/gyro_with_fries.jpg'}
+                          alt={category.name}
+                          fill
+                          className="object-cover"
+                        />
+                        <div className="absolute top-3 left-3">
+                          <span className="text-xs font-bold bg-white/95 backdrop-blur text-slate-800 px-2.5 py-1 rounded-full shadow-sm">
+                            Order #{category.displayOrder}
+                          </span>
+                        </div>
+
+                        <div className="absolute top-3 right-3">
+                          <span
+                            className={`text-xs font-bold px-2.5 py-1 rounded-full shadow-sm ${category.isActive
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-slate-400 text-white'
+                              }`}
+                          >
+                            {category.isActive ? 'Active' : 'Hidden'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <CardContent className="p-5 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-lg font-bold text-slate-900 leading-snug">{category.name}</h3>
+                          <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full shrink-0">
+                            {actualCount} Dishes
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {category.description}
+                        </p>
+                      </CardContent>
                     </div>
 
-                    <div className="absolute top-3 right-3">
-                      <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-full shadow-sm ${
-                          category.isActive
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-slate-400 text-white'
-                        }`}
-                      >
-                        {category.isActive ? 'Active' : 'Hidden'}
-                      </span>
+                    <div className="p-4 pt-0 border-t border-slate-100 flex items-center justify-between mt-auto">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleCategoryActive(category.id)}
+                          className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${category.isActive ? 'bg-emerald-500' : 'bg-slate-300'
+                            }`}
+                        >
+                          <span
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ${category.isActive ? 'translate-x-4' : 'translate-x-0'
+                              }`}
+                          />
+                        </button>
+                        <span className="text-xs font-medium text-slate-600">
+                          {category.isActive ? 'Published' : 'Hidden'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <Link href={`/products`}>
+                          <Button variant="ghost" size="sm" className="h-8 text-xs text-slate-600 px-2">
+                            <Eye className="w-3.5 h-3.5 mr-1" />
+                            Dishes
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-slate-600"
+                          onClick={() => openEditModal(category)}
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
+                          onClick={() => setDeletingCategoryId(category.id)}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-
-                  <CardContent className="p-5 space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-lg font-bold text-slate-900 leading-snug">{category.name}</h3>
-                      <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full shrink-0">
-                        {actualCount} Dishes
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {category.description}
-                    </p>
-                  </CardContent>
-                </div>
-
-                <div className="p-4 pt-0 border-t border-slate-100 flex items-center justify-between mt-auto">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleCategoryActive(category.id)}
-                      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                        category.isActive ? 'bg-emerald-500' : 'bg-slate-300'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ${
-                          category.isActive ? 'translate-x-4' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
-                    <span className="text-xs font-medium text-slate-600">
-                      {category.isActive ? 'Published' : 'Hidden'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <Link href={`/products`}>
-                      <Button variant="ghost" size="sm" className="h-8 text-xs text-slate-600 px-2">
-                        <Eye className="w-3.5 h-3.5 mr-1" />
-                        Dishes
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 text-slate-600"
-                      onClick={() => openEditModal(category)}
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
-                      onClick={() => setDeletingCategoryId(category.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+                  </Card>
+                );
+              })}
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <Pagination

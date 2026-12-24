@@ -529,7 +529,7 @@ export default function SuperAdminLoginPage() {
         <div className="px-8 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
           <span>Tropical Gyros Super Admin Console</span>
           <a
-            href="https://tropical-admin-six.vercel.app"
+            href="https://admin.tropicalgyrosllc.com"
             target="_blank"
             rel="noopener noreferrer"
             className="text-amber-700 hover:text-amber-800 font-semibold flex items-center gap-1 cursor-pointer"

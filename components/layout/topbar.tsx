@@ -233,7 +233,7 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
                   Admin Accounts
                 </Link>
                 <a
-                  href="https://tropical-admin-six.vercel.app"
+                  href="https://admin.tropicalgyrosllc.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"

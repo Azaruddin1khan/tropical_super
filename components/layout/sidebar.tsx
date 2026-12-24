@@ -261,7 +261,7 @@ export function Sidebar({
           </div>
 
           <a
-            href="https://tropical-admin-six.vercel.app"
+            href="https://admin.tropicalgyrosllc.com"
             target="_blank"
             rel="noopener noreferrer"
             title="Open Existing Admin Panel"
